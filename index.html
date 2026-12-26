@@ -1,0 +1,2598 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#153950">
+<meta name="referrer" content="no-referrer">
+<title>化學診斷測驗</title>
+<style>
+:root{--navy:#153950;--teal:#087e78;--bg:#f1f5f7;--ink:#203c49;--muted:#637984;--line:#dbe5e9;--green:#08754d;--red:#c62828}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,"Noto Sans TC","Microsoft JhengHei",sans-serif;line-height:1.65}
+header{text-align:center;background:linear-gradient(115deg,#153950,#0d7777);color:white;padding:21px 12px 31px}
+header h1{font-size:clamp(23px,4vw,32px);margin:0 0 5px}
+header p{font-size:14px;color:#d5efed;margin:0}
+main{max-width:1080px;margin:-15px auto 30px;padding:0 14px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:16px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:15px;box-shadow:0 5px 20px #1539500e}
+.hidden{display:none!important}
+h2{margin:0 0 12px;font-size:22px}
+h3{font-size:18px;margin:16px 0 8px}
+.small{font-size:13px;color:var(--muted)}
+button,input,select{font:inherit}
+button{cursor:pointer}
+button:disabled{opacity:.5;cursor:not-allowed}
+.btn{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:10px;padding:10px 15px;min-height:44px;font-weight:700}
+.primary,.btn.active{background:var(--teal);border-color:var(--teal);color:#fff}
+.actions{display:flex;flex-wrap:wrap;gap:9px;border-top:1px solid var(--line);padding-top:15px;margin-top:16px}
+.actions.noBorder{border:0;margin:0;padding:0}
+.notice{background:#e5f3ef;padding:12px 14px;border-radius:10px;margin-bottom:13px}
+.notice.warn{background:#fff1d9;color:#805313}
+.notice.error{background:#ffe9e9;color:#a63b3b}
+input[type=text],input[type=password],select{width:100%;min-height:43px;border:1px solid #bbccd3;border-radius:9px;padding:9px;background:#fff;color:var(--ink)}
+label.field{display:flex;flex-direction:column;gap:5px;font-size:14px;font-weight:650}
+.roles{max-width:760px;margin:10px auto;text-align:center}
+.rolegrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.role{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:140px;border:2px solid var(--line);border-radius:14px;background:#f7fbfc;color:var(--navy);padding:18px 8px}
+.role strong{font-size:21px}
+.role span{font-size:13px}
+.role .emoji{font-size:33px}
+.role:hover{border-color:var(--teal)}
+.modebar{display:flex;align-items:center;gap:12px;background:#fff;border-radius:12px;padding:10px;margin-bottom:14px}
+#loginPanel{max-width:550px;margin:0 auto}
+.studentFields{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:15px;align-items:start}
+.sidebar{position:sticky;top:10px}
+.progress{height:9px;background:#e2ecef;border-radius:20px;overflow:hidden;margin:11px 0}
+.progress div{height:100%;background:var(--teal);width:0}
+.numbergrid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+.num{border:1px solid var(--line);border-radius:8px;background:#fff;padding:7px 0}
+.num.done{background:#d9f4e9}
+.num.active{background:var(--navy);color:#fff}
+.num.full{background:#d9f4e9;color:var(--green)}
+.num.bad{background:#ffe4e4;color:var(--red)}
+.tag{display:inline-block;background:#e9f6f2;color:var(--teal);border-radius:20px;padding:3px 10px;font-size:12px;margin-right:5px}
+.stem{white-space:pre-wrap;font-size:17px;margin:16px 0 20px}
+.option{display:flex;gap:12px;align-items:flex-start;border:1.5px solid var(--line);border-radius:10px;padding:13px;margin:9px 0;cursor:pointer}
+.option.checked{background:#eaf8f3;border-color:var(--teal)}
+.option input{margin-top:7px;accent-color:var(--teal)}
+.option span{flex:1}
+.bigscore{font-size:40px;font-weight:800;color:var(--teal)}
+.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:15px 0}
+.metric{background:#f1f6f7;border-radius:10px;padding:12px 6px;text-align:center}
+.metric strong{display:block;font-size:25px}
+.track{height:12px;background:#e3edef;border-radius:10px;overflow:hidden}
+.track div{height:100%;background:var(--teal)}
+.skill{margin:12px 0}
+.detail{border:1px solid var(--line);border-radius:10px;padding:13px;margin:10px 0;background:#fff}
+.detail summary{font-weight:750;cursor:pointer}
+.explain{background:#eff8f6;border-left:4px solid var(--teal);padding:11px;margin-top:10px}
+.correct{color:var(--green);font-weight:750}
+.wrong{color:var(--red);font-weight:750}
+.qdOption{border:1.5px solid var(--line);padding:11px 12px;border-radius:10px;margin:8px 0;font-size:15px;background:#fff}
+.qdOption.isCorrect{background:#eaf8ee;border-color:#71c89b;color:var(--green);font-weight:700}
+.qdOption.isWrong{background:#fff0f0;border-color:#e35b5b;color:var(--red);font-weight:700}
+.qdTag{display:inline-block;font-size:11px;font-weight:800;border-radius:20px;margin:4px 5px 0 0;padding:2px 8px;background:#d6f1e0;color:var(--green)}
+.qdTag.red{background:#ffdede;color:var(--red)}
+.qdTag.missing{background:#fff0cf;color:#805313}
+.embeddedFigure{margin:12px 0;overflow:auto}
+.embeddedFigure svg{display:block;width:100%;max-width:480px;margin:auto}
+.embeddedFigure table{min-width:0}
+.embeddedFigure td,.embeddedFigure th{text-align:center;white-space:nowrap}
+.tablewrap{overflow:auto;max-height:520px}
+table{width:100%;min-width:600px;border-collapse:collapse;font-size:13px}
+td,th{padding:9px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{position:sticky;top:0;background:#f2f7f7}
+.teacherHeading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.filtergrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.filtergrid label,.chartControls label{font-size:13px;display:flex;flex-direction:column;gap:4px}
+.tabs,.chartControls{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.chartControls label{flex:1;min-width:135px}
+.chartRow{display:grid;grid-template-columns:minmax(118px,172px) minmax(0,1fr) 78px;gap:10px;align-items:center;border-bottom:1px solid #edf1f2;padding:11px 0}
+.qButton{border:0;border-radius:9px;background:#0b8c80;color:white;font-weight:800;padding:5px 9px}
+.qButton.open{background:#15556d}
+.chartLabel{display:flex;flex-direction:column;align-items:flex-start;gap:3px}
+.chartLabel small{font-size:11px;color:var(--muted)}
+.chartValue{font-size:13px;font-weight:700;text-align:right}
+.questionDetail{grid-column:1/-1;background:#fbfdfc;border:1px solid #b8ddd2;border-radius:14px;padding:16px}
+.qdTop{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.qdTop h3{margin:0}
+.qdClose{border:1px solid var(--line);background:white;font-size:23px;border-radius:8px;width:40px;height:40px;flex:none}
+@media(max-width:760px){
+.layout{grid-template-columns:1fr}
+.sidebar{position:static}
+.numbergrid{grid-template-columns:repeat(10,1fr)}
+.studentFields{grid-template-columns:1fr}
+.filtergrid{grid-template-columns:1fr 1fr}
+.role{min-height:125px}
+.card{padding:15px}
+}
+@media(max-width:550px){
+.filtergrid{grid-template-columns:1fr}
+.numbergrid{grid-template-columns:repeat(8,1fr)}
+.chartRow{grid-template-columns:105px minmax(0,1fr) 52px;gap:7px}
+.chartValue{font-size:11px}
+.teacherHeading{align-items:flex-start}
+.role strong{font-size:18px}
+}
+@media print{
+header,.sidebar,.modebar,.actions,footer,.tabs,.studentFields,.chartControls,.filtergrid{display:none!important}
+.layout{display:block}
+main{max-width:none;margin:0}
+.card{box-shadow:none;border:0}
+.detail{break-inside:avoid}
+.tablewrap{max-height:none;overflow:visible}
+}
+</style>
+</head>
+
+<body>
+<header>
+<h1 id="pageTitle"></h1>
+<p id="pageSubtitle"></p>
+</header>
+
+<main>
+<section class="card roles" id="roles">
+<h2>請選擇您的身分</h2>
+<div class="rolegrid">
+<button class="role" id="studentRole">
+<span class="emoji">🎓</span>
+<strong>我是學生</strong>
+<span id="studentRoleText"></span>
+</button>
+<button class="role" id="teacherRole">
+<span class="emoji">📊</span>
+<strong>我是教師</strong>
+<span>登入教師錯題分析</span>
+</button>
+</div>
+</section>
+
+<div class="modebar hidden" id="modebar">
+<button class="btn" id="back">← 返回身分選擇</button>
+<strong id="modeLabel"></strong>
+</div>
+
+<section class="card hidden" id="loginPanel">
+<h2>教師身分驗證</h2>
+<label class="field">教師密碼
+<input type="password" id="password" maxlength="128" autocomplete="current-password">
+</label>
+<div class="actions">
+<button class="btn primary" id="loginBtn">登入教師後台</button>
+</div>
+<div id="loginMsg" class="notice warn hidden"></div>
+</section>
+
+<div id="studentApp" class="hidden">
+<section class="card studentFields">
+<label class="field">班級
+<input id="className" type="text" maxlength="20" placeholder="例如 301">
+</label>
+<label class="field">座號
+<input id="seat" type="text" maxlength="8" placeholder="例如 08">
+</label>
+<label class="field">學生姓名
+<input id="studentName" type="text" maxlength="40" placeholder="請輸入姓名">
+</label>
+</section>
+
+<div id="studentNotice" class="notice">
+每題原始點數為5分，多選可部分給分，最後換算為百分制。
+</div>
+
+<div class="layout">
+<aside class="card sidebar">
+<strong>作答進度</strong>
+<span id="progressText"></span>
+<div class="progress"><div id="progressFill"></div></div>
+<div class="numbergrid" id="nav"></div>
+<p class="small">可點選題號切換題目。交卷後可點題號查看解析。</p>
+</aside>
+
+<section class="card" id="quizPanel">
+<span class="tag" id="stage"></span>
+<span class="tag" id="skill"></span>
+<span class="tag" id="qtype"></span>
+<h2 id="qtitle"></h2>
+<div class="stem" id="stem"></div>
+<div id="figure" class="embeddedFigure"></div>
+<div id="options"></div>
+<div class="actions">
+<button class="btn" id="prev">上一題</button>
+<button class="btn" id="clear">清除此題</button>
+<button class="btn primary" id="next">下一題</button>
+<button class="btn primary" id="submit">交卷並記錄成績</button>
+</div>
+</section>
+
+<section class="card hidden" id="resultPanel">
+<h2>化學概念診斷報告</h2>
+<div class="notice warn" id="saveStatus"></div>
+<p id="studentLabel"></p>
+<div class="bigscore" id="totalScore"></div>
+<div class="metrics" id="studentMetrics"></div>
+<div id="diagnosis"></div>
+<div class="actions">
+<button class="btn primary" id="retry">再確認／重送成績</button>
+<button class="btn" id="download">下載錯題 CSV</button>
+<button class="btn" id="print">列印</button>
+<button class="btn" id="restart">重新作答</button>
+</div>
+<h3>逐題解析</h3>
+<div id="reviews"></div>
+</section>
+</div></div>
+
+<div id="teacherApp" class="hidden">
+
+<section class="card">
+<div class="teacherHeading">
+<h2>教師錯題分析後台</h2>
+<button class="btn" id="logout">登出</button>
+</div>
+<div class="notice" id="teacherStatus"></div>
+</section>
+
+<div id="teacherContent" class="hidden">
+
+<section class="card">
+<div class="metrics" id="teacherMetrics"></div>
+<h2 id="chartHeading"></h2>
+<div class="chartControls">
+<label>統計範圍
+<select id="scope">
+<option value="all">整體</option>
+<option value="class">班級</option>
+<option value="student">個人</option>
+</select>
+</label>
+<label class="hidden" id="scopeClassWrap">選擇班級
+<select id="scopeClass"></select>
+</label>
+<label class="hidden" id="scopeStudentWrap">選擇學生
+<select id="scopeStudent"></select>
+</label>
+</div>
+<p class="small" id="chartSummary"></p>
+<div id="chart"></div>
+</section>
+
+<section class="card">
+<div class="filtergrid">
+<label>班級<select id="classFilter"></select></label>
+<label>姓名／座號
+<input type="text" id="search" placeholder="搜尋學生">
+</label>
+<label>題號<select id="qfilter"></select></label>
+<label>得分狀態
+<select id="scoreFilter">
+<option value="">所有未全對</option>
+<option value="zero">零分／未答</option>
+<option value="partial">部分給分</option>
+</select>
+</label>
+</div>
+
+<div class="actions">
+<button class="btn" id="refresh">重新整理</button>
+<button class="btn" id="exportWrong">匯出錯題 CSV</button>
+<button class="btn" id="exportDiagnosis">匯出診斷 CSV</button>
+<button class="btn" id="exportScores">匯出成績 CSV</button>
+</div>
+</section>
+
+<div class="tabs">
+<button class="btn active" id="tabQuestions">各題錯誤率</button>
+<button class="btn" id="tabStudents">學生成績</button>
+<button class="btn" id="tabWrong">學生錯題</button>
+</div>
+
+<section id="questionSection" class="card">
+<h2>各題未全對率</h2>
+<div class="tablewrap" id="questionTable"></div>
+<h3>常見迷思概念（最新答卷）</h3>
+<div id="misconceptions"></div>
+</section>
+
+<section id="studentSection" class="card hidden">
+<h2>學生成績（所有交卷）</h2>
+<div class="tablewrap" id="studentTable"></div>
+<h3>最新答卷個人診斷</h3>
+<div id="teacherDiagnosis"></div>
+</section>
+
+<section id="wrongSection" class="card hidden">
+<h2>學生錯題（最新答卷）</h2>
+<p id="wrongCount"></p>
+<div id="wrongList"></div>
+</section>
+
+</div></div>
+</main>
+
+<footer id="footer"></footer>
+<iframe name="uploadFrame" title="資料上傳" hidden></iframe>
+
+<script>
+'use strict';
+
+// ==================================================
+// 未來新增測驗，只修改 CONFIG 與 QUESTIONS
+// ==================================================
+
+const CONFIG={
+ TITLE:'116 學測化學錯題補強測驗',
+ GAS_URL:'https://script.google.com/macros/s/請貼上通用後台部署ID/exec',
+ QUIZ_SHEET:'quiz_chem_remedy_30_20261226',
+ STAGES:['基礎觀念','觀念應用','跨概念整合']
+};
+
+// ==================================================
+// 30 題完整題庫
+// ==================================================
+
+const QUESTIONS=[
+{
+id:1,stage:1,type:'single',
+skill:'蒸餾與萃取',
+title:'蒸餾原理',
+stem:'在常壓下以簡單蒸餾分離乙醇與水的混合液，主要利用何種物理性質的差異？',
+options:['熔點','沸點','密度','分子量','顏色'],
+answer:'B',
+explain:'相同壓力下，乙醇比水易揮發；蒸餾利用揮發性（沸點）的差異，使餾出液富含較易揮發的成分。',
+diag:['蒸餾不是利用熔化','辨認揮發性與沸點','密度差不是蒸餾主因','分子量並非蒸餾的直接判準','顏色不影響分離原理'],
+figure:''
+},
+{
+id:2,stage:1,type:'single',
+skill:'飽和溶液與結晶',
+title:'飽和判斷',
+stem:'25°C時某鹽在100 g水中最多可溶解36 g。將20 g該鹽加入100 g水中，充分攪拌至全溶。何者正確？',
+options:['一定為飽和溶液','有16 g沉澱','為不飽和溶液','為過飽和溶液','再加36 g仍可完全溶解'],
+answer:'C',
+explain:'20＜36，尚可再溶解16 g，因此為不飽和溶液。',
+diag:['全溶不等於飽和','尚可溶的量不等於沉澱量','比較加入量與最大溶解量','未超過溶解度','再加36 g將超過容量'],
+figure:''
+},
+{
+id:3,stage:1,type:'single',
+skill:'氣體溶解度與溶解熱',
+title:'氣體溶解度與溫度',
+stem:'定壓下測得某氣體在水中的溶解度隨溫度升高而降低。依一般高中溶解平衡模型，下列何者最合理？',
+options:['溶解通常為吸熱過程','溶解度不受溫度影響','升溫使溶解平衡向溶解方向移動','溶解通常為放熱過程','升溫一定會使氣體更易溶於水'],
+answer:'D',
+explain:'若升溫使溶解度下降，依勒沙特列原理，溶解通常為放熱方向，升溫不利溶解。',
+diag:['升溫不利溶解，非吸熱趨勢','題幹已指出溫度影響','平衡向放出氣體方向移動','以溫度趨勢推論溶解熱','氣體溶解度通常隨升溫而降低'],
+figure:''
+},
+{
+id:4,stage:1,type:'single',
+skill:'碘燻與氧化還原',
+title:'碘燻指紋',
+stem:'碘燻法利用碘晶體產生碘蒸氣，使紙張上的指紋暫時顯現。主要原因為何？',
+options:['碘容易分配到指紋的油脂殘留物','碘與水反應生成指紋','碘晶體昇華是化學變化','碘可使所有紙張變成金屬','指紋含鹽，碘必與氯化鈉生成沉澱'],
+answer:'A',
+explain:'碘易進入指紋的油脂等有機殘留，昇華屬於物理變化。',
+diag:['油脂殘留與碘的親和性','不是靠水反應顯影','昇華未改變物質種類','並未生成金屬','無此沉澱反應'],
+figure:''
+},
+{
+id:5,stage:1,type:'single',
+skill:'ppm與單位換算',
+title:'質量ppm',
+stem:'某1000 g的均勻水樣含2.0 mg溶質，以質量ppm表示最接近何者？',
+options:['0.002 ppm','2000 ppm','0.02 ppm','200 ppm','2.0 ppm'],
+answer:'E',
+explain:'2.0 mg／1.000 kg＝2.0 mg/kg＝2.0 ppm。',
+diag:['mg/kg本身等於ppm','未正確換算mg與g','檢查質量單位','檢查10的次方','使用質量比×10⁶'],
+figure:''
+},
+{
+id:6,stage:1,type:'single',
+skill:'鋰離子電池',
+title:'鋰與鋰離子',
+stem:'一般鋰離子電池的電解液中移動的鋰粒子主要為何者？',
+options:['Li(s)','Li⁺','Li²⁺','Li⁻','中性Li₂分子'],
+answer:'B',
+explain:'鋰主要以Li⁺在電解液中遷移；電池充放電伴隨電極材料的氧化還原。',
+diag:['不要將金屬鋰當成移動離子','一價鋰離子','鋰常見離子為+1','鋰不是陰離子','不是分子遷移'],
+figure:''
+},
+{
+id:7,stage:1,type:'single',
+skill:'酸鹼、pH與稀釋',
+title:'相同pH',
+stem:'25°C時，鹽酸與醋酸溶液的pH均為3。依高中化學濃度近似，何者正確？',
+options:['醋酸的氫離子濃度較低','鹽酸的氫離子濃度較高','兩者氫離子濃度相同','兩者總酸濃度一定相同','醋酸一定完全解離'],
+answer:'C',
+explain:'相同pH表示相同[H⁺]，約10⁻³ M；不同酸的形式濃度不一定相同。',
+diag:['相同pH不代表弱酸[H⁺]較低','相同pH對應相同[H⁺]','pH＝−log[H⁺]','形式濃度與[H⁺]不同','弱酸只部分解離'],
+figure:''
+},
+{
+id:8,stage:1,type:'single',
+skill:'酸鹼、pH與稀釋',
+title:'pOH換算',
+stem:'25°C下某溶液的pOH為10，則pH及酸鹼性為何？',
+options:['10，鹼性','7，中性','14，鹼性','4，酸性','4，鹼性'],
+answer:'D',
+explain:'pH＋pOH＝14，故pH＝4，小於7呈酸性。',
+diag:['pOH不是pH','並非pH 7','14是兩者總和','正確換算與判斷','pH小於7呈酸性'],
+figure:''
+},
+{
+id:9,stage:1,type:'single',
+skill:'化學計量與燃燒',
+title:'燃燒莫耳比',
+stem:'乙烷完全燃燒：2C₂H₆＋7O₂→4CO₂＋6H₂O。1 mol乙烷完全燃燒生成幾mol CO₂？',
+options:['2','4','1','7','6'],
+answer:'A',
+explain:'乙烷與CO₂的莫耳比為2:4，即1:2。',
+diag:['使用反應式係數比','4 mol CO₂對應2 mol乙烷','每個乙烷有兩個碳','7是氧氣係數','6是水係數'],
+figure:''
+},
+{
+id:10,stage:1,type:'single',
+skill:'密度、溶解度與濃度',
+title:'溶液質量',
+stem:'某物質的溶解度為40 g／100 g水。以100 g水配成飽和溶液時，溶液總質量為何？',
+options:['40 g','100 g','60 g','250 g','140 g'],
+answer:'E',
+explain:'溶液質量＝溶劑100 g＋溶質40 g＝140 g。',
+diag:['40 g只是溶質','100 g只是溶劑','不能用水減去溶質','查明溶解度的基準','溶液＝溶質＋溶劑'],
+figure:''
+},
+{
+id:11,stage:1,type:'single',
+skill:'相圖判讀',
+title:'相界線與區域',
+stem:'某純物質的簡化壓力—溫度相圖如下。點X、Y分別位於固態及液態區域；點Z位於液—氣平衡線上。何者正確？',
+options:['在X可形成液—氣平衡','在Z可有液態與氣態共存','Y一定是氣態','相界線內所有物質都是氣體','單靠溫度必能判定相態'],
+answer:'B',
+explain:'相界線代表兩相達平衡時的條件；圖內各區代表相的穩定區域。相態通常需同時知道溫度與壓力。',
+diag:['X位於固態區','相界線可有兩相平衡','Y在液態區','相區包含不同相態','還需壓力條件'],
+figure:`<svg viewBox="0 0 400 245" role="img" aria-label="簡化相圖">
+<g fill="none" stroke="#244755" stroke-width="2">
+<path d="M42 15V205H390"/>
+<path d="M42 190 Q90 175 140 140 L173 15 M140 140 Q240 120 345 28"/>
+</g>
+<g fill="#244755" font-size="14">
+<text x="12" y="18">P</text>
+<text x="370" y="225">T</text>
+<text x="75" y="65">固態</text>
+<text x="212" y="52">液態</text>
+<text x="270" y="176">氣態</text>
+<circle cx="100" cy="105" r="5"/>
+<text x="109" y="103">X</text>
+<circle cx="235" cy="70" r="5"/>
+<text x="246" y="69">Y</text>
+<circle cx="140" cy="140" r="4"/>
+<circle cx="345" cy="28" r="4"/>
+<circle cx="243" cy="100" r="5" fill="#b24e45"/>
+<text x="252" y="99">Z</text>
+</g></svg>`
+},
+{
+id:12,stage:2,type:'multiple',
+skill:'蒸餾與萃取',
+title:'蒸餾裝置判讀',
+stem:'進行乙醇與水的簡單蒸餾時，哪些操作合理？（應選2項）',
+options:['冷凝水由較低的接管進入','溫度計感溫球浸入沸騰液體底部','冷凝水由較低接管流出','溫度計感溫球放在蒸氣通往冷凝管的支管附近','餾出液的乙醇濃度一定低於初始混合液'],
+answer:'AD',
+explain:'冷凝水下進上出，較能充滿冷凝夾套；感溫球量測進入冷凝管的蒸氣溫度。在一般水較多的乙醇水溶液中，早期餾出液較富含乙醇。',
+diag:['冷凝水下進','不是測燒瓶底液溫','冷凝水上出','量測餾出蒸氣溫度','易揮發成分可富集'],
+figure:''
+},
+{
+id:13,stage:2,type:'single',
+skill:'飽和溶液與結晶',
+title:'冷卻析晶',
+stem:'60°C時某鹽溶解度為80 g／100 g水，20°C時為30 g／100 g水。將60°C的180 g飽和溶液冷卻至20°C，忽略水分蒸發，析出多少鹽？',
+options:['30 g','80 g','90 g','50 g','100 g'],
+answer:'D',
+explain:'180 g高溫飽和液含100 g水及80 g鹽，低溫剩30 g可溶，析出50 g。',
+diag:['30 g是低溫溶解量','80 g是原溶質','不能由總液質量直接乘溶解度','先求溶劑質量再作差','100 g是水'],
+figure:''
+},
+{
+id:14,stage:2,type:'single',
+skill:'飽和溶液與結晶',
+title:'反溶劑結晶',
+stem:'某鹽可溶於水，但在乙醇中的溶解度很低。將少量乙醇逐步加入該鹽的飽和水溶液，觀察到白色晶體析出。最合理的解釋為何？',
+options:['乙醇與鹽必然發生氧化還原','乙醇使混合溶劑對該鹽溶解能力下降','加入乙醇必然降低總溶液體積','原溶液一定不飽和','晶體一定是乙醇凝固形成'],
+answer:'B',
+explain:'乙醇作為反溶劑，改變溶劑組成，降低鹽的溶解能力而使其析出。',
+diag:['析晶未必是化學反應','反溶劑結晶原理','加入液體不代表總體積降低','題目已說飽和','析出的是鹽，不是酒精固體'],
+figure:''
+},
+{
+id:15,stage:2,type:'single',
+skill:'氣體溶解度與溶解熱',
+title:'提高氣體分壓',
+stem:'在25°C下，某不與水反應的氣體符合亨利定律。純氣體分壓由1 atm提高至3 atm，水中平衡濃度約為原來幾倍？',
+options:['3倍','1/3倍','不變','9倍','0倍'],
+answer:'A',
+explain:'固定溫度下，在亨利定律適用範圍內，氣體平衡濃度與該氣體分壓成正比。',
+diag:['分壓增加三倍','不是反比','分壓影響溶解量','不是平方關係','增加分壓不會使全部氣體逸散'],
+figure:''
+},
+{
+id:16,stage:2,type:'single',
+skill:'碘燻與氧化還原',
+title:'碘的氧化還原',
+stem:'在鹼性條件下，碘可依下式反應：3I₂＋6OH⁻→5I⁻＋IO₃⁻＋3H₂O。下列何者正確？',
+options:['碘元素的氧化數皆不變','I₂只被還原','I₂發生歧化反應','OH⁻一定被氧化成氧氣','屬於單純酸鹼中和'],
+answer:'C',
+explain:'I₂中的I為0價；I⁻為−1價，IO₃⁻中的I為+5價，同一物質同時氧化與還原，為歧化。',
+diag:['追蹤I氧化數','碘同時被氧化','辨認同物質的氧化與還原','並未產生O₂','有氧化數變化'],
+figure:''
+},
+{
+id:17,stage:2,type:'single',
+skill:'ppm與單位換算',
+title:'空氣懸浮粒子換算',
+stem:'某空氣樣品中粒子的質量濃度為60 μg/m³，該空氣的密度為1.20 kg/m³。粒子的質量ppm約為何？',
+options:['50','0.5','5','0.005','0.05'],
+answer:'E',
+explain:'60 μg＝0.060 mg。每m³空氣1.20 kg，0.060 mg／1.20 kg＝0.050 mg/kg＝0.050 ppm。',
+diag:['μg不是mg','檢查千倍單位','檢查μg換算','檢查小數點','以同體積質量比求ppm'],
+figure:''
+},
+{
+id:18,stage:2,type:'multiple',
+skill:'鋰離子電池',
+title:'充放電與電池安全',
+stem:'一般石墨負極鋰離子電池放電時，電子和Li⁺從負極移向正極。下列哪些正確？（應選2項）',
+options:['電子主要穿過電解液','Li⁺在電解液中遷移','Li⁺的氧化數在移動時由+1變0','電子由外電路由負極流向正極','鋰離子穩定表示電池破裂時完全沒有風險'],
+answer:'BD',
+explain:'Li⁺走電解液，電子走外電路；離子保持+1價。電池受到破壞仍可能發生內短路、過熱等危險。',
+diag:['電子走外電路','Li⁺走電解液','不可把Li⁺移動等同還原成金屬','放電時外電路電子方向','離子穩定不代表整個系統安全'],
+figure:''
+},
+{
+id:19,stage:2,type:'single',
+skill:'酸鹼、pH與稀釋',
+title:'強酸稀釋',
+stem:'25°C下將pH＝2的鹽酸10 mL加水定容到1000 mL，稀釋後pH最接近何者？',
+options:['1','2','3','4','12'],
+answer:'D',
+explain:'稀釋100倍，[H⁺]由10⁻² M降為10⁻⁴ M，pH≈4。',
+diag:['稀釋使酸性降低','濃度改變pH也改變','不是稀釋10倍','pH增加2','稀釋酸不會變成強鹼'],
+figure:''
+},
+{
+id:20,stage:2,type:'multiple',
+skill:'酸鹼、pH與稀釋',
+title:'強弱酸比較與稀釋',
+stem:'25°C下均為pH＝3的鹽酸和醋酸（醋酸為弱酸），分別稀釋至原體積10倍。以下哪些正確？（應選2項）',
+options:['稀釋前兩者[H⁺]相同','稀釋後兩者pH必均為4','醋酸的解離百分率會提高','醋酸的[H⁺]會因稀釋而增加','醋酸一定已完全解離'],
+answer:'AC',
+explain:'同pH表示同[H⁺]。弱酸稀釋時解離百分率提高，但[H⁺]仍下降，pH上升幅度通常小於1。',
+diag:['pH決定[H⁺]','弱酸不是簡單按稀釋倍數計算[H⁺]','稀釋使弱酸解離比例增加','比例提高不代表[H⁺]提高','弱酸不會必然完全解離'],
+figure:''
+},
+{
+id:21,stage:2,type:'single',
+skill:'化學計量與燃燒',
+title:'燃燒產物質量',
+stem:'完全燃燒16 g甲烷（CH₄，分子量16），產生多少g CO₂（分子量44）？',
+options:['16','88','44','4','22'],
+answer:'C',
+explain:'16 g CH₄為1 mol，完全燃燒生成1 mol CO₂，質量44 g。',
+diag:['質量不等於莫耳比','誤乘2','先g→mol，再mol→g','碳氫化合物燃燒產物質量不能直接除以4','CO₂莫耳質量為44'],
+figure:''
+},
+{
+id:22,stage:2,type:'single',
+skill:'密度、溶解度與濃度',
+title:'溶液體積換算',
+stem:'某飽和溶液包含100 g水與50 g溶質，其密度為1.25 g/mL。溶液體積為何？',
+options:['80 mL','125 mL','40 mL','150 mL','120 mL'],
+answer:'E',
+explain:'總質量150 g，V＝m/ρ＝150／1.25＝120 mL。',
+diag:['只使用水質量','不能將密度直接當體積','只使用溶質質量','忽略密度不等於1','先總質量再除以密度'],
+figure:''
+},
+{
+id:23,stage:3,type:'multiple',
+skill:'蒸餾與萃取',
+title:'萃取結合蒸餾',
+stem:'用適當有機溶劑萃取乾燥植物種子的脂溶性成分，再回收溶劑。哪些敘述正確？（應選3項）',
+options:['此萃取過程屬固－液萃取','可以純水完全取代有機溶劑而不影響萃取','冷凝器通常應讓冷凝水下進上出','可利用溶劑與提取物揮發性差異移除並回收溶劑','最後殘留物必然為100%純脂肪'],
+answer:'ACD',
+explain:'植物種子是固態，使用液體溶劑萃取；蒸餾可回收溶劑。提取物可能包含其他可溶物，故是粗脂肪而非純脂肪。',
+diag:['分辨固液與液液萃取','脂溶性成分通常不易溶於水','冷凝水方向','利用揮發性差異回收溶劑','粗萃取物不等於純物質'],
+figure:''
+},
+{
+id:24,stage:3,type:'single',
+skill:'飽和溶液與結晶',
+title:'降溫後重新溶解',
+stem:'某鹽在80°C與20°C的溶解度分別為60及24 g／100 g水。將80°C時的160 g飽和溶液冷至20°C，若要讓析出的晶體於20°C完全重新溶解，至少需再加入多少g水？（忽略蒸發）',
+options:['36','150','60','250','100'],
+answer:'B',
+explain:'原有100 g水和60 g鹽。20°C至少需水60×100／24＝250 g，故再加150 g。',
+diag:['36 g是析晶量','計算所有溶質所需總水量再扣原水','60 g是溶質總量','250 g為所需總水量','原水量100 g不是新增量'],
+figure:''
+},
+{
+id:25,stage:3,type:'multiple',
+skill:'氣體溶解度與溶解熱',
+title:'資料判讀與溶解平衡',
+stem:'定壓下某氣體的水中溶解度如下表。若氣體在測量範圍內符合亨利定律，哪些正確？（應選3項）',
+options:['升高溫度有利於溶解','20°C至40°C，溶解度降低約25%','此溫度趨勢通常對應放熱溶解','40°C下若分壓加倍，溶解度仍不變','40°C下若分壓為原來兩倍，溶解度可約為0.060 mol/L'],
+answer:'BCE',
+explain:'0.040降至0.030，降低25%。升溫不利溶解，通常指向放熱；在亨利定律適用範圍，分壓加倍濃度加倍。',
+diag:['表格顯示下降','(0.040−0.030)/0.040＝25%','用平衡移動推論溶解熱','分壓影響氣體濃度','0.030×2＝0.060'],
+figure:`<div class="tablewrap"><table>
+<thead><tr><th>溫度 (°C)</th><th>0</th><th>20</th><th>40</th><th>60</th></tr></thead>
+<tbody><tr><td>溶解度 (mol/L)</td><td>0.060</td><td>0.040</td><td>0.030</td><td>0.020</td></tr></tbody>
+</table></div>`
+},
+{
+id:26,stage:3,type:'multiple',
+skill:'碘燻與氧化還原',
+title:'反應式平衡與氧化數',
+stem:'已知鹼性條件下碘的反應為 aI₂＋bOH⁻→cI⁻＋dIO₃⁻＋eH₂O，a～e為最簡正整數。哪些正確？（應選3項）',
+options:['係數總和為18','IO₃⁻中碘的氧化數為−1','I₂中部分碘被還原','OH⁻中的氧全數變成O₂','每生成1 mol IO₃⁻，同時生成5 mol I⁻'],
+answer:'ACE',
+explain:'最簡係數3、6、5、1、3，總和18。IO₃⁻中的I為+5；I⁻中的I為−1，比例5:1。',
+diag:['原子數、電荷均須平衡','IO₃⁻的I為+5','0降至−1為還原','沒有O₂生成','使用平衡後係數比'],
+figure:''
+},
+{
+id:27,stage:3,type:'multiple',
+skill:'酸鹼、pH與稀釋',
+title:'酸性排序與稀釋',
+stem:'25°C下甲為pH＝4的鹽酸，乙為pOH＝11的醋酸。均為水溶液。哪些敘述正確？（應選3項）',
+options:['乙的pH為3','甲的[H⁺]是乙的10倍','甲加水稀釋至原體積10倍後，pH約為5','乙加水稀釋至原體積10倍後，pH必精確為4','稀釋前，乙的[H⁺]高於甲'],
+answer:'ACE',
+explain:'乙pH＝3，[H⁺]約10⁻³ M，甲約10⁻⁴ M。甲為強酸，10倍稀釋pH約增1；弱酸乙不能用同一簡式。',
+diag:['pH＋pOH＝14','乙才是甲的10倍','強酸10倍稀釋pH約增1','弱酸解離率改變','pH越低[H⁺]越高'],
+figure:''
+},
+{
+id:28,stage:3,type:'single',
+skill:'化學計量與燃燒',
+title:'燃燒碳排放整合',
+stem:'汽油中以辛烷C₈H₁₈（分子量114）代表燃料，密度0.76 g/mL。若某車消耗30 L辛烷並完全燃燒，產生的CO₂（分子量44）最接近多少kg？',
+options:['7.0','22.8','35.2','70.4','200'],
+answer:'D',
+explain:'30 L＝30,000 mL；質量22,800 g＝200 mol。每mol辛烷產生8 mol CO₂，共1600 mol，質量70,400 g＝70.4 kg。',
+diag:['檢查L與mL及kg換算','22.8 kg是燃料質量','不是每mol僅4 mol CO₂','完整g→mol→mol→g換算','200是燃料莫耳數'],
+figure:''
+},
+{
+id:29,stage:3,type:'single',
+skill:'密度、溶解度與濃度',
+title:'浮力與莫耳濃度',
+stem:'某溶質X式量80，25°C時溶解度50 g／100 g水。將100 cm³金屬塊完全浸入其飽和溶液中，不接觸容器，吊秤讀值減少120克重。飽和溶液的莫耳濃度約為何？',
+options:['3.0 M','6.25 M','5.0 M','7.5 M','0.5 M'],
+answer:'C',
+explain:'浮力等於排開液體重量，密度120／100＝1.20 g/mL。取100 g水、50 g溶質，體積150／1.20＝125 mL；濃度(50／80)／0.125＝5.0 M。',
+diag:['檢查溶質莫耳數及體積','不能把100 g水當100 mL溶液','浮力→密度→體積→莫耳濃度','溶劑質量不可當溶液質量','檢查mL與L'],
+figure:''
+},
+{
+id:30,stage:3,type:'multiple',
+skill:'相圖判讀',
+title:'甲烷水合物穩定條件',
+stem:'某簡化的甲烷水合物穩定條件表如下。假設水與甲烷充足，當壓力高於表列界線時，有利形成水合物；低於界線時則不利形成。哪些敘述正確？（應選3項）',
+options:['在0°C、10 atm時不利形成水合物','在20°C、50 atm時有利形成水合物','在10°C、80 atm時有利形成水合物','水合物燃燒的主要可燃成分是水','在其他條件固定時，提高壓力可能使系統進入水合物穩定區'],
+answer:'ACE',
+explain:'0°C界線20 atm；10<20不利。20°C界線100 atm；50<100不利。10°C界線50 atm；80>50有利。水合物中的甲烷是可燃成分；高壓有利穩定。',
+diag:['比較實際壓力與界線','50 atm低於該溫度界線','80 atm高於50 atm','可燃物為甲烷而非水','等溫加壓可跨越界線'],
+figure:`<div class="tablewrap"><table>
+<thead><tr><th>溫度(°C)</th><th>0</th><th>10</th><th>20</th></tr></thead>
+<tbody><tr><td>示意平衡界線(atm)</td><td>20</td><td>50</td><td>100</td></tr></tbody>
+</table></div>
+<p class="small">本表為練習用簡化數據，不代表精密實測相界。</p>`
+}
+];
+
+// ==================================================
+// 共用測驗引擎
+// 未來新增題庫，不必修改以下程式
+// ==================================================
+
+const $=id=>document.getElementById(id);
+const LETTERS=['A','B','C','D','E'];
+const N=QUESTIONS.length;
+const MAX=N*5;
+const SKEY='universal_quiz_'+CONFIG.QUIZ_SHEET;
+
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const pct=(raw,max=MAX)=>Math.round(raw/max*1000)/10;
+
+const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({
+'&':'&amp;',
+'<':'&lt;',
+'>':'&gt;',
+'"':'&quot;',
+"'":'&#39;'
+}[c]));
+
+const id=()=>crypto.randomUUID?
+crypto.randomUUID():
+Array.from(
+crypto.getRandomValues(new Uint8Array(24)),
+b=>b.toString(16).padStart(2,'0')
+).join('');
+
+const setText=(i,t)=>$(i).textContent=t;
+const html=(i,t)=>$(i).innerHTML=t;
+const show=(i,v)=>$(i).classList.toggle('hidden',!v);
+const stageName=q=>CONFIG.STAGES[q.stage-1]||'綜合練習';
+
+let token='';
+let attempts=[];
+let latest=[];
+let activeDetail=null;
+let started=false;
+let authEpoch=0;
+let refreshEpoch=0;
+
+let state={
+index:0,
+answers:{},
+id:id(),
+submitted:false,
+confirmed:false,
+snapshot:null,
+uploading:false
+};
+
+function validBackend(){
+return /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(CONFIG.GAS_URL);
+}
+
+function post(payload){
+if(!validBackend())
+throw Error('尚未設定共用 GAS_URL；仍可離線計分及下載錯題。');
+
+const f=document.createElement('form');
+const x=document.createElement('input');
+
+f.method='POST';
+f.action=CONFIG.GAS_URL;
+f.target='uploadFrame';
+f.hidden=true;
+
+x.name='payload';
+x.value=JSON.stringify(payload);
+x.type='hidden';
+
+f.append(x);
+document.body.append(f);
+f.submit();
+
+setTimeout(()=>f.remove(),1000);
+}
+
+function api(action,params={},retries=2){
+
+if(!validBackend())
+return Promise.reject(Error('尚未設定共用 GAS_URL。'));
+
+return new Promise((resolve,reject)=>{
+
+let attempt=0;
+
+const run=()=>{
+
+attempt++;
+
+const cb='cb_'+id().replace(/-/g,'');
+const script=document.createElement('script');
+const u=new URL(CONFIG.GAS_URL);
+
+Object.entries({
+action,
+quiz:CONFIG.QUIZ_SHEET,
+callback:cb,
+...params
+}).forEach(([k,v])=>u.searchParams.set(k,v));
+
+let done=false;
+
+const clean=()=>{
+clearTimeout(timer);
+script.remove();
+delete window[cb];
+};
+
+const finish=(error,data)=>{
+if(done)return;
+done=true;
+clean();
+
+if(error&&attempt<retries)
+setTimeout(run,500);
+else if(error)
+reject(Error(error));
+else
+resolve(data);
+};
+
+window[cb]=data=>finish(null,data);
+
+script.onerror=()=>finish('連線失敗');
+
+const timer=setTimeout(
+()=>finish('連線逾時'),15000
+);
+
+script.src=u.toString();
+document.head.append(script);
+};
+
+run();
+
+});
+}
+
+function assertBank(){
+
+if(!N||N>200)
+throw Error('題庫必須為1至200題。');
+
+QUESTIONS.forEach((q,i)=>{
+if(
+q.id!==i+1||
+!['single','multiple'].includes(q.type)||
+q.options?.length!==5||
+q.diag?.length!==5||
+!q.skill||
+!q.title||
+!q.stem||
+!q.explain||
+!/^[A-E]+$/.test(q.answer)||
+new Set(q.answer).size!==q.answer.length||
+(q.type==='single'?q.answer.length!==1:q.answer.length<2)
+)
+throw Error('題庫第'+(i+1)+'題格式不正確');
+});
+
+}
+
+function who(){
+return {
+className:$('className').value.trim(),
+seat:$('seat').value.trim(),
+name:$('studentName').value.trim()
+};
+}
+
+function selected(a,q){
+const v=a?.[q.id];
+
+return Array.isArray(v)?
+[...new Set(v.filter(x=>LETTERS.includes(x)))].sort():
+[];
+}
+
+function points(q,ans){
+
+if(!ans.length)return 0;
+
+const wrong=LETTERS.filter(l=>
+ans.includes(l)!==q.answer.includes(l)
+).length;
+
+return wrong===0?5:
+q.type==='single'?0:
+wrong===1?3:
+wrong===2?1:0;
+
+}
+
+function grade(answers){
+
+const details=QUESTIONS.map(q=>{
+const chosen=selected(answers,q);
+
+return {
+q,
+chosen,
+raw:points(q,chosen)
+};
+});
+
+const raw=details.reduce((s,d)=>s+d.raw,0);
+const full=details.filter(d=>d.raw===5).length;
+const partial=details.filter(d=>d.raw>0&&d.raw<5).length;
+
+return {
+details,
+raw,
+score:pct(raw),
+full,
+partial,
+zero:N-full-partial
+};
+
+}
+
+// ==================================================
+// 個人化能力診斷
+// ==================================================
+
+function diagnose(g){
+
+const skills={};
+const stages={};
+const errors=[];
+
+for(const d of g.details){
+
+const q=d.q;
+
+for(const [o,k] of [
+[skills,q.skill],
+[stages,stageName(q)]
+]){
+
+const a=o[k]||(o[k]={raw:0,max:0,ids:[]});
+
+a.raw+=d.raw;
+a.max+=5;
+
+if(d.raw<5)a.ids.push(q.id);
+}
+
+if(d.raw===5)continue;
+
+if(!d.chosen.length){
+errors.push({
+id:q.id,
+text:'未作答：'+q.title
+});
+continue;
+}
+
+LETTERS.forEach((l,i)=>{
+
+if(
+d.chosen.includes(l)!==q.answer.includes(l)&&
+(q.type!=='single'||d.chosen.includes(l))
+){
+
+errors.push({
+id:q.id,
+text:
+(d.chosen.includes(l)?'錯選 ':'漏選 ')+
+l+'：'+q.diag[i]
+});
+
+}
+
+});
+
+}
+
+const ranked=Object.entries(skills).sort(
+(a,b)=>a[1].raw/a[1].max-b[1].raw/b[1].max
+);
+
+const weak=ranked.filter(
+([,v])=>v.raw/v.max<.8
+).slice(0,3);
+
+const strong=ranked.filter(
+([,v])=>v.raw/v.max>=.8
+).map(([k])=>k);
+
+const level=
+g.score>=90?'精熟':
+g.score>=80?'良好':
+g.score>=70?'基礎穩定':
+g.score>=60?'部分掌握':
+'基礎待加強';
+
+const comment=
+'本次表現：'+level+'（'+g.score+'分）。'+
+(strong.length?
+'掌握較佳：'+strong.join('、')+'。':
+'本次尚無領域達80%。')+
+(weak.length?
+'優先補強：'+weak.map(([k])=>k).join('、')+'。':
+'各領域均達80%，可挑戰進階題。')+
+' 此為本次作答診斷，不代表固定能力。';
+
+return {
+skills,
+stages,
+weak,
+errors,
+comment
+};
+
+}
+
+function diagnosisHTML(g){
+
+const d=diagnose(g);
+
+const bars=o=>Object.entries(o).map(
+([k,v])=>
+'<div class="skill"><span>'+
+esc(k)+'：'+pct(v.raw,v.max)+'%（'+
+v.raw+'/'+v.max+' 原始點）</span>'+
+'<div class="track"><div style="width:'+
+pct(v.raw,v.max)+'%"></div></div></div>'
+).join('');
+
+return '<h3>難度階段分析</h3>'+
+bars(d.stages)+
+'<h3>能力領域分析</h3>'+
+bars(d.skills)+
+'<div class="notice">'+esc(d.comment)+'</div>'+
+'<h3>複習優先順序</h3>'+
+(d.weak.map(([k,v],i)=>
+'<p>'+(i+1)+'. '+esc(k)+'：第 '+
+v.ids.join('、')+' 題</p>'
+).join('')||'<p>無需優先補強領域。</p>')+
+'<h3>錯選／漏選提示</h3>'+
+(d.errors.map(e=>
+'<p>第 '+e.id+' 題｜'+esc(e.text)+'</p>'
+).join('')||'<p>本次無錯題。</p>');
+
+}
+
+function saveLocal(){
+
+try{
+localStorage.setItem(SKEY,JSON.stringify({
+...state,
+uploading:false,
+identity:who()
+}));
+}catch(e){}
+
+}
+
+function restore(){
+
+try{
+
+const o=JSON.parse(localStorage.getItem(SKEY)||'null');
+
+if(!o)return;
+
+state={
+...state,
+...o,
+uploading:false,
+index:Math.max(0,Math.min(N-1,Number(o.index)||0))
+};
+
+if(!state.snapshot)state.submitted=false;
+
+for(const [k,i] of [
+['className','className'],
+['seat','seat'],
+['name','studentName']
+]){
+
+$(i).value=o.identity?.[k]||'';
+
+}
+
+}catch(e){}
+
+}
+
+function lockIdentity(lock){
+
+['className','seat','studentName'].forEach(
+i=>$(i).disabled=lock
+);
+
+}
+
+function mode(m){
+
+show('roles',m==='roles');
+show('modebar',m!=='roles');
+show('studentApp',m==='student');
+show('loginPanel',m==='login');
+show('teacherApp',m==='teacher');
+
+setText('modeLabel',
+m==='student'?'學生測驗':
+m==='teacher'?'教師分析':
+'教師登入'
+);
+
+window.scrollTo(0,0);
+
+}
+
+function nav(){
+
+const answers=state.submitted?
+state.snapshot.answers:
+state.answers;
+
+const count=QUESTIONS.filter(
+q=>selected(answers,q).length
+).length;
+
+setText('progressText',count+' / '+N);
+
+$('progressFill').style.width=count/N*100+'%';
+$('nav').replaceChildren();
+
+QUESTIONS.forEach((q,i)=>{
+
+const b=document.createElement('button');
+
+b.textContent=q.id;
+
+b.className='num'+
+(state.submitted?
+(points(q,selected(answers,q))===5?' full':' bad'):
+(selected(answers,q).length?' done':'')+
+(i===state.index?' active':''));
+
+b.onclick=()=>{
+
+if(state.submitted){
+
+const d=$('review-'+q.id);
+d.open=true;
+d.scrollIntoView({block:'start'});
+
+}else{
+
+state.index=i;
+saveLocal();
+renderQuestion();
+
+}
+
+};
+
+$('nav').append(b);
+
+});
+
+}
+
+function renderQuestion(){
+
+show('quizPanel',true);
+show('resultPanel',false);
+
+const q=QUESTIONS[state.index];
+
+setText('stage',stageName(q));
+setText('skill',q.skill);
+
+setText('qtype',
+q.type==='single'?'單選題':'多選題'
+);
+
+setText('qtitle','第 '+q.id+' 題｜'+q.title);
+setText('stem',q.stem);
+
+html('figure',q.figure||'');
+
+$('options').replaceChildren();
+
+q.options.forEach((v,i)=>{
+
+const l=LETTERS[i];
+const chosen=selected(state.answers,q);
+
+const lab=document.createElement('label');
+const r=document.createElement('input');
+const sp=document.createElement('span');
+
+lab.className='option'+
+(chosen.includes(l)?' checked':'');
+
+r.type=q.type==='single'?'radio':'checkbox';
+r.name='q'+q.id;
+r.checked=chosen.includes(l);
+
+r.onchange=()=>{
+
+state.answers[q.id]=
+q.type==='single'?[l]:
+r.checked?[...new Set([...chosen,l])]:
+chosen.filter(x=>x!==l);
+
+saveLocal();
+
+lab.classList.toggle('checked',r.checked);
+
+if(q.type==='single')
+$('options').querySelectorAll('.option').forEach(
+x=>x.classList.toggle(
+'checked',
+x.querySelector('input').checked
+));
+
+nav();
+
+};
+
+sp.textContent='('+l+') '+v;
+
+lab.append(r,sp);
+$('options').append(lab);
+
+});
+
+$('prev').disabled=state.index===0;
+$('next').disabled=state.index===N-1;
+
+nav();
+
+}
+
+function metricHTML(values){
+
+return values.map(
+([k,v])=>'<div class="metric"><strong>'+
+esc(v)+'</strong>'+esc(k)+'</div>'
+).join('');
+
+}
+
+// ==================================================
+// 題目解析及學生錯選顏色
+// ==================================================
+
+function detailHTML(q,chosen=null,people=[]){
+
+const known=chosen!==null;
+const v=known?points(q,chosen):null;
+
+let s='<p class="small">'+
+esc(stageName(q))+'｜'+
+esc(q.skill)+'</p>'+
+'<p class="stem">'+esc(q.stem)+'</p>'+
+(q.figure?
+'<div class="embeddedFigure">'+q.figure+'</div>':
+'');
+
+if(known){
+
+s+='<p class="'+
+(v===5?'correct':'wrong')+
+'">學生作答：'+
+esc(chosen.join('、')||'未作答')+
+'｜本題原始點數 '+v+'/5</p>';
+
+}
+
+q.options.forEach((o,i)=>{
+
+const l=LETTERS[i];
+const correct=q.answer.includes(l);
+const picked=known&&chosen.includes(l);
+const count=people.filter(
+p=>selected(p.answers,q).includes(l)
+).length;
+
+s+='<div class="qdOption '+
+(correct?'isCorrect':picked?'isWrong':'')+
+'">('+l+') '+esc(o);
+
+if(correct){
+
+s+='<br><span class="qdTag '+
+(known&&!picked?'missing':'')+'">'+
+(known?
+(picked?'學生選對':'漏選正解'):
+'正確選項')+
+'</span>';
+
+}
+
+if(picked&&!correct){
+
+s+='<br><span class="qdTag red">學生誤選</span>';
+
+}
+
+if(people.length){
+
+s+='<br><small>選取比例：'+
+Math.round(count/people.length*100)+
+'%（'+count+'/'+people.length+'）</small>';
+
+}
+
+s+='</div>';
+
+});
+
+s+='<p class="correct">正確答案：'+
+q.answer.split('').join('、')+
+'</p><div class="explain">解析：'+
+esc(q.explain)+'</div>';
+
+if(known&&v<5){
+
+s+='<div class="small">'+
+(chosen.length?
+
+LETTERS.map((l,i)=>
+chosen.includes(l)!==q.answer.includes(l)&&
+(q.type!=='single'||chosen.includes(l))?
+
+'<p>'+esc(
+(chosen.includes(l)?'錯選 ':'漏選 ')+
+l+'：'+q.diag[i]
+)+'</p>':''
+).join(''):
+
+'<p>未作答，先複習基本觀念。</p>')+
+'</div>';
+
+}
+
+return s;
+
+}
+
+function renderResults(status){
+
+const p=state.snapshot;
+const g=grade(p.answers);
+
+show('quizPanel',false);
+show('resultPanel',true);
+lockIdentity(true);
+
+if(status!==undefined){
+
+setText('saveStatus',status);
+
+$('saveStatus').className=
+'notice'+(state.confirmed?'':' warn');
+
+}
+
+setText('studentLabel',
+p.className+' 班 '+p.seat+' 號 '+p.name
+);
+
+setText('totalScore',g.score+' / 100 分');
+
+html('studentMetrics',
+metricHTML([
+['完全正確',g.full],
+['部分給分',g.partial],
+['零分／未答',g.zero]
+])
+);
+
+html('diagnosis',diagnosisHTML(g));
+
+html('reviews',
+
+g.details.map(d=>
+
+'<details class="detail" id="review-'+d.q.id+'">'+
+'<summary class="'+
+(d.raw===5?'correct':'wrong')+
+'">第 '+d.q.id+' 題｜'+
+esc(d.q.title)+'｜'+
+d.raw+'/5 原始點</summary>'+
+detailHTML(d.q,d.chosen)+'</details>'
+
+).join('')
+
+);
+
+show('retry',!state.confirmed);
+
+nav();
+
+}
+
+async function upload(){
+
+if(state.uploading||state.confirmed||!state.snapshot)
+return;
+
+state.uploading=true;
+$('retry').disabled=true;
+
+renderResults('正在上傳並確認成績……');
+
+try{
+
+post(state.snapshot);
+
+let ok=false;
+
+for(let i=0;i<7;i++){
+
+await sleep(i===0?1100:1300);
+
+try{
+
+const r=await api('status',{id:state.id},1);
+
+if(r.ok&&r.recorded){
+ok=true;
+break;
+}
+
+if(r.ok===false)throw Error(r.error);
+
+}catch(e){
+if(i===6)throw e;
+}
+
+}
+
+state.confirmed=ok;
+
+saveLocal();
+
+renderResults(ok?
+'成績已確認寫入 Google 試算表。':
+'已完成本機計分，尚未確認寫入；請稍後重送。'
+);
+
+}catch(e){
+
+renderResults('上傳未確認：'+e.message);
+
+}finally{
+
+state.uploading=false;
+$('retry').disabled=false;
+
+}
+
+}
+
+function submit(){
+
+if(state.submitted)return;
+
+const p=who();
+
+if(!p.className||!p.seat||!p.name){
+
+setText('studentNotice','請先填寫班級、座號及姓名。');
+
+$('studentNotice').className='notice error';
+
+return;
+
+}
+
+const missing=QUESTIONS.filter(
+q=>!selected(state.answers,q).length
+).map(q=>q.id);
+
+if(!confirm(missing.length?
+'尚有第 '+missing.join('、')+
+' 題未作答，將以0分計算。確定交卷？':
+'確定交卷並記錄成績？'
+))return;
+
+const a=Object.fromEntries(
+QUESTIONS.map(q=>[q.id,selected(state.answers,q)])
+);
+
+state.snapshot={
+action:'submit',
+quiz:CONFIG.QUIZ_SHEET,
+id:state.id,
+...p,
+answers:a,
+clientScore:grade(a).score
+};
+
+state.submitted=true;
+state.confirmed=false;
+
+saveLocal();
+upload();
+
+}
+
+function restart(){
+
+if(state.uploading||
+!confirm('確定重新作答？將建立新答卷。'))
+return;
+
+state={
+index:0,
+answers:{},
+id:id(),
+submitted:false,
+confirmed:false,
+snapshot:null,
+uploading:false
+};
+
+lockIdentity(false);
+
+$('studentNotice').className='notice';
+
+setText('studentNotice',
+'每題原始點數5分，最後換算為百分制。'
+);
+
+saveLocal();
+renderQuestion();
+
+}
+
+// ==================================================
+// CSV 匯出
+// ==================================================
+
+function csv(rows,name){
+
+const v='\ufeff'+rows.map(
+r=>r.map(x=>
+'"'+String(x??'')
+.replace(/^[=+@\-\t\r]/,m=>"'"+m)
+.replace(/"/g,'""')+'"'
+).join(',')
+).join('\r\n');
+
+const u=URL.createObjectURL(
+new Blob([v],{
+type:'text/csv;charset=utf-8'
+})
+);
+
+const a=document.createElement('a');
+a.href=u;
+a.download=name;
+a.click();
+
+setTimeout(()=>URL.revokeObjectURL(u),1000);
+
+}
+
+function wrongRows(people,qFilter='',scoreFilter=''){
+
+return people.flatMap(p=>
+
+p.g.details.filter(d=>
+
+d.raw<5&&
+(!qFilter||String(d.q.id)===qFilter)&&
+(!scoreFilter||
+(scoreFilter==='zero'?d.raw===0:d.raw>0))
+
+).map(d=>({p,d}))
+
+);
+
+}
+
+function downloadWrong(rows,name){
+
+csv([
+
+['班級','座號','姓名','題號','主題','學生作答','正解','原始點數','解析','錯誤提示'],
+
+...rows.map(({p,d})=>[
+
+p.className,
+p.seat,
+p.name,
+d.q.id,
+d.q.skill,
+d.chosen.join(''),
+d.q.answer,
+d.raw,
+d.q.explain,
+
+d.chosen.length?
+
+LETTERS.map((l,i)=>
+
+d.chosen.includes(l)!==d.q.answer.includes(l)&&
+(d.q.type!=='single'||d.chosen.includes(l))?
+
+d.q.diag[i]:''
+).filter(Boolean).join('；'):
+
+'未作答'
+
+])
+
+],name);
+
+}
+
+// ==================================================
+// 教師登入
+// ==================================================
+
+async function login(){
+
+const pw=$('password').value;
+
+if(!pw){
+
+show('loginMsg',true);
+setText('loginMsg','請輸入教師密碼。');
+return;
+
+}
+
+$('password').value='';
+$('loginBtn').disabled=true;
+
+show('loginMsg',true);
+
+setText('loginMsg','正在驗證教師身分……');
+
+const loginId=id();
+const epoch=++authEpoch;
+
+try{
+
+post({
+action:'teacherLogin',
+loginId,
+password:pw
+});
+
+let result=null;
+
+for(let i=0;i<12;i++){
+
+await sleep(1200);
+
+if(epoch!==authEpoch)return;
+
+const r=await api('loginStatus',{id:loginId},1);
+
+if(r.found||!r.ok){
+result=r;
+break;
+}
+
+}
+
+if(!result?.ok||!result.token)
+throw Error(result?.error||'未取得登入結果，請重試。');
+
+if(epoch!==authEpoch)return;
+
+token=result.token;
+
+mode('teacher');
+
+await refresh();
+
+}catch(e){
+
+if(epoch===authEpoch)
+setText('loginMsg','登入失敗：'+e.message);
+
+}finally{
+
+$('loginBtn').disabled=false;
+
+}
+
+}
+
+function logout(){
+
+authEpoch++;
+refreshEpoch++;
+
+if(token){
+
+try{
+
+post({
+action:'teacherLogout',
+token
+});
+
+}catch(e){}
+
+}
+
+token='';
+attempts=[];
+latest=[];
+activeDetail=null;
+
+[
+'teacherMetrics',
+'chart',
+'questionTable',
+'studentTable',
+'teacherDiagnosis',
+'misconceptions',
+'wrongList'
+].forEach(i=>html(i,''));
+
+show('teacherContent',false);
+
+mode('roles');
+
+}
+
+// ==================================================
+// 教師統計：每位學生最新一份答卷
+// ==================================================
+
+function studentKey(p){
+
+const seat=String(p.seat).trim();
+
+return JSON.stringify([
+String(p.className).trim(),
+/^\d+$/.test(seat)?String(Number(seat)):seat
+]);
+
+}
+
+function options(i,values,all){
+
+const old=$(i).value;
+
+$(i).replaceChildren();
+
+if(all!==undefined){
+
+const o=new Option(all,'');
+
+$(i).add(o);
+
+}
+
+values.forEach(v=>
+$(i).add(new Option(v[1],v[0]))
+);
+
+if([...$(i).options].some(x=>x.value===old))
+$(i).value=old;
+
+}
+
+function populate(){
+
+const classes=[...new Set(
+latest.map(p=>p.className)
+)].sort(
+(a,b)=>a.localeCompare(b,'zh-Hant',{numeric:true})
+);
+
+options('classFilter',
+classes.map(c=>[c,c]),'全部班級');
+
+options('scopeClass',
+classes.map(c=>[c,c]));
+
+options('qfilter',
+QUESTIONS.map(q=>[
+q.id,'第 '+q.id+' 題 '+q.title
+]),'全部題目');
+
+populateStudents();
+
+}
+
+function populateStudents(){
+
+const cls=$('scopeClass').value;
+
+options('scopeStudent',
+
+latest.filter(p=>p.className===cls)
+
+.sort((a,b)=>String(a.seat).localeCompare(
+String(b.seat),'zh-Hant',{numeric:true}
+))
+
+.map(p=>[
+studentKey(p),
+p.className+' 班 '+p.seat+' 號 '+p.name
+])
+
+);
+
+drawChart();
+
+}
+
+function scopePeople(){
+
+let p=latest;
+
+const s=$('scope').value;
+
+if(s!=='all')
+
+p=p.filter(x=>
+x.className===$('scopeClass').value
+);
+
+if(s==='student')
+
+p=p.filter(x=>
+studentKey(x)===$('scopeStudent').value
+);
+
+return p;
+
+}
+
+// ==================================================
+// 各題答對率長條圖
+// ==================================================
+
+function drawChart(){
+
+show('scopeClassWrap',$('scope').value!=='all');
+show('scopeStudentWrap',$('scope').value==='student');
+
+const people=scopePeople();
+const single=$('scope').value==='student';
+
+activeDetail=null;
+
+setText('chartSummary',
+
+'統計 '+people.length+
+' 位學生的最新答卷｜每題原始點數5分才算完全答對｜點題號展開'
+
+);
+
+$('chart').replaceChildren();
+
+if(!people.length){
+
+setText('chart','此範圍目前沒有答卷。');
+return;
+
+}
+
+QUESTIONS.forEach((q,i)=>{
+
+const n=people.filter(
+p=>p.g.details[i].raw===5
+).length;
+
+const r=n/people.length*100;
+
+const row=document.createElement('div');
+
+row.className='chartRow';
+
+row.innerHTML=
+
+'<div class="chartLabel">'+
+'<button class="qButton">第 '+q.id+' 題</button>'+
+'<small>'+esc(q.title)+'</small></div>'+
+
+'<div class="track">'+
+'<div style="width:'+r+'%"></div></div>'+
+
+'<div class="chartValue">'+
+(single?(n?'答對':'未全對'):Math.round(r)+'%')+
+'</div>';
+
+const button=row.querySelector('button');
+
+button.onclick=()=>{
+
+if(activeDetail===q.id){
+
+closeDetail();
+return;
+
+}
+
+closeDetail();
+
+activeDetail=q.id;
+
+button.classList.add('open');
+
+const d=document.createElement('div');
+
+d.className='questionDetail';
+
+d.innerHTML=
+
+'<div class="qdTop">'+
+'<h3>第 '+q.id+' 題｜'+esc(q.title)+'</h3>'+
+'<button class="qdClose" aria-label="收合">×</button>'+
+'</div>'+
+
+detailHTML(
+q,
+single&&people.length===1?
+selected(people[0].answers,q):null,
+people
+);
+
+d.querySelector('button').onclick=closeDetail;
+
+row.append(d);
+
+};
+
+$('chart').append(row);
+
+});
+
+}
+
+function closeDetail(){
+
+$('chart').querySelector('.questionDetail')?.remove();
+
+$('chart').querySelector('.qButton.open')
+?.classList.remove('open');
+
+activeDetail=null;
+
+}
+
+// ==================================================
+// 教師篩選
+// ==================================================
+
+function filters(){
+
+return {
+
+cls:$('classFilter').value,
+
+search:$('search').value.trim().toLowerCase(),
+
+qid:$('qfilter').value,
+
+score:$('scoreFilter').value
+
+};
+
+}
+
+function filterPerson(p,f){
+
+return (!f.cls||p.className===f.cls)&&
+
+(!f.search||
+
+[p.name,p.seat].some(
+x=>String(x).toLowerCase().includes(f.search)
+)
+
+);
+
+}
+
+function filteredLatest(){
+
+const f=filters();
+
+return latest.filter(
+p=>filterPerson(p,f)
+);
+
+}
+
+function table(headers,rows){
+
+return '<table><thead><tr>'+
+
+headers.map(v=>'<th>'+esc(v)+'</th>').join('')+
+
+'</tr></thead><tbody>'+
+
+rows.map(r=>
+
+'<tr>'+
+
+r.map(v=>'<td>'+esc(v)+'</td>').join('')+
+
+'</tr>'
+
+).join('')+
+
+'</tbody></table>';
+
+}
+
+function renderTeacher(){
+
+const f=filters();
+
+const people=filteredLatest();
+
+const filteredAttempts=attempts.filter(
+
+p=>filterPerson(p,f)&&
+
+(!f.qid||
+
+p.g.details.some(d=>
+
+String(d.q.id)===f.qid&&d.raw<5&&
+
+(!f.score||
+
+(f.score==='zero'?d.raw===0:d.raw>0))
+
+)
+
+)
+
+);
+
+const wr=wrongRows(people,f.qid,f.score);
+
+const avg=latest.length?
+
+Math.round(
+
+latest.reduce((s,p)=>s+p.g.score,0)
+
+/latest.length*10
+
+)/10:0;
+
+html('teacherMetrics',metricHTML([
+
+['交卷人次',attempts.length],
+
+['最新答卷人數',latest.length],
+
+['最新平均分數',latest.length?avg:'—']
+
+]));
+
+const qs=QUESTIONS.filter(
+q=>!f.qid||String(q.id)===f.qid
+);
+
+html('questionTable',
+
+table([
+
+'題號',
+'考查內容',
+'概念',
+'有效答卷',
+'未全對',
+'部分得分',
+'未全對率'
+
+],
+
+qs.map(q=>{
+
+const d=people.map(
+p=>p.g.details[q.id-1]
+);
+
+const bad=d.filter(x=>x.raw<5).length;
+
+return [
+
+q.id,
+q.title,
+q.skill,
+d.length,
+bad,
+
+d.filter(x=>x.raw>0&&x.raw<5).length,
+
+d.length?Math.round(bad/d.length*100)+'%':'—'
+
+];
+
+})
+
+));
+
+const tally={};
+
+people.forEach(p=>
+
+diagnose(p.g).errors.filter(e=>
+
+(!f.qid||String(e.id)===f.qid)&&
+
+(!f.score||
+
+(f.score==='zero'?
+
+p.g.details[e.id-1].raw===0:
+
+p.g.details[e.id-1].raw>0
+
+))
+
+).forEach(e=>{
+
+const k='第 '+e.id+' 題｜'+e.text;
+
+tally[k]=(tally[k]||0)+1;
+
+})
+
+);
+
+html('misconceptions',
+
+Object.entries(tally)
+
+.sort((a,b)=>b[1]-a[1])
+
+.map(([k,n])=>'<p>'+esc(k)+'｜'+n+' 人</p>')
+
+.join('')||
+
+'<p>目前無符合條件的錯誤。</p>'
+
+);
+
+html('studentTable',
+
+table([
+
+'時間',
+
+'班級',
+
+'座號',
+
+'姓名',
+
+'總分',
+
+'完全正確',
+
+'部分給分',
+
+'錯題號'
+
+],
+
+filteredAttempts.slice().reverse().map(p=>[
+
+p.time,
+
+p.className,
+
+p.seat,
+
+p.name,
+
+p.g.score+'/100',
+
+p.g.full,
+
+p.g.partial,
+
+p.g.details.filter(
+d=>d.raw<5
+).map(d=>d.q.id).join('、')||'無'
+
+])
+
+));
+
+html('teacherDiagnosis',
+
+people.map(p=>
+
+'<details class="detail"><summary>'+
+
+esc(p.className+' 班 '+p.seat+' 號 '+p.name)+
+
+'｜'+p.g.score+' 分</summary>'+
+
+diagnosisHTML(p.g)+
+
+'</details>'
+
+).join('')||
+
+'<p>目前無答卷。</p>'
+
+);
+
+setText('wrongCount','符合條件 '+wr.length+' 筆');
+
+html('wrongList',
+
+wr.map(({p,d})=>
+
+'<details class="detail"><summary>'+
+
+esc(p.className+' 班 '+p.seat+' 號 '+p.name)+
+
+'｜第 '+d.q.id+' 題 '+esc(d.q.title)+
+
+'｜'+d.raw+'/5</summary>'+
+
+detailHTML(d.q,d.chosen)+
+
+'</details>'
+
+).join('')||
+
+'<p>目前沒有符合條件的錯題。</p>'
+
+);
+
+}
+
+async function refresh(){
+
+if(!token)return;
+
+const current=token;
+const epoch=++refreshEpoch;
+
+show('teacherStatus',true);
+
+setText('teacherStatus','正在讀取指定分頁的答卷……');
+
+try{
+
+const r=await api('teacherData',{token:current});
+
+if(epoch!==refreshEpoch||token!==current)return;
+
+if(!r.ok)throw Error(r.error||'讀取失敗');
+
+attempts=(r.attempts||[]).map(p=>({
+...p,
+g:grade(p.answers)
+}));
+
+const m=new Map();
+
+attempts.forEach(p=>
+m.set(studentKey(p),p)
+);
+
+latest=[...m.values()];
+
+populate();
+
+renderTeacher();
+
+show('teacherStatus',false);
+
+show('teacherContent',true);
+
+}catch(e){
+
+if(epoch!==refreshEpoch||token!==current)return;
+
+setText('teacherStatus','讀取失敗：'+e.message);
+
+if(/過期|授權/.test(e.message)){
+
+logout();
+
+mode('login');
+
+show('loginMsg',true);
+
+setText('loginMsg','教師登入已過期，請重新登入。');
+
+}
+
+}
+
+}
+
+function tab(t){
+
+['Questions','Students','Wrong'].forEach(
+k=>$('tab'+k).classList.toggle('active',k===t)
+);
+
+show('questionSection',t==='Questions');
+show('studentSection',t==='Students');
+show('wrongSection',t==='Wrong');
+
+}
+
+// ==================================================
+// 按鈕事件
+// ==================================================
+
+$('studentRole').onclick=()=>{
+
+if(!started){
+
+restore();
+
+started=true;
+
+if(state.submitted){
+
+renderResults(
+
+state.confirmed?
+
+'這份答卷已確認儲存。':
+
+'這份答卷尚未確認上傳。'
+
+);
+
+}else{
+
+renderQuestion();
+
+}
+
+}
+
+mode('student');
+
+};
+
+$('teacherRole').onclick=()=>{
+
+if(token){
+
+mode('teacher');
+refresh();
+
+}else{
+
+mode('login');
+show('loginMsg',false);
+
+}
+
+};
+
+$('back').onclick=()=>{
+
+if(token){
+
+logout();
+
+}else{
+
+authEpoch++;
+mode('roles');
+
+}
+
+};
+
+$('logout').onclick=logout;
+$('loginBtn').onclick=login;
+
+$('password').onkeydown=e=>{
+
+if(e.key==='Enter')login();
+
+};
+
+$('prev').onclick=()=>{
+
+if(state.index>0){
+
+state.index--;
+saveLocal();
+renderQuestion();
+
+}
+
+};
+
+$('next').onclick=()=>{
+
+if(state.index<N-1){
+
+state.index++;
+saveLocal();
+renderQuestion();
+
+}
+
+};
+
+$('clear').onclick=()=>{
+
+delete state.answers[QUESTIONS[state.index].id];
+
+saveLocal();
+renderQuestion();
+
+};
+
+$('submit').onclick=submit;
+$('retry').onclick=upload;
+$('restart').onclick=restart;
+$('print').onclick=()=>window.print();
+
+$('download').onclick=()=>downloadWrong(
+
+wrongRows([{
+...state.snapshot,
+g:grade(state.snapshot.answers)
+}]),
+
+CONFIG.QUIZ_SHEET+'_個人錯題.csv'
+
+);
+
+['className','seat','studentName'].forEach(
+i=>$(i).oninput=saveLocal
+);
+
+$('refresh').onclick=refresh;
+
+$('scope').onchange=drawChart;
+
+$('scopeClass').onchange=populateStudents;
+
+$('scopeStudent').onchange=drawChart;
+
+['classFilter','qfilter','scoreFilter'].forEach(
+i=>$(i).onchange=renderTeacher
+);
+
+$('search').oninput=renderTeacher;
+
+['Questions','Students','Wrong'].forEach(
+k=>$('tab'+k).onclick=()=>tab(k)
+);
+
+$('exportWrong').onclick=()=>{
+
+const f=filters();
+
+downloadWrong(
+
+wrongRows(
+filteredLatest(),
+f.qid,
+f.score
+),
+
+CONFIG.QUIZ_SHEET+'_教師錯題.csv'
+
+);
+
+};
+
+$('exportDiagnosis').onclick=()=>csv([
+
+['班級','座號','姓名','分數','診斷評語','補強提示'],
+
+...filteredLatest().map(p=>{
+
+const d=diagnose(p.g);
+
+return [
+
+p.className,
+
+p.seat,
+
+p.name,
+
+p.g.score,
+
+d.comment,
+
+d.errors.map(e=>
+
+'第'+e.id+'題 '+e.text
+
+).join('；')
+
+];
+
+})
+
+],CONFIG.QUIZ_SHEET+'_診斷.csv');
+
+$('exportScores').onclick=()=>csv([
+
+['時間','班級','座號','姓名','百分制','完全正確','部分給分'],
+
+...attempts.filter(
+p=>filterPerson(p,filters())
+).map(p=>[
+
+p.time,
+p.className,
+p.seat,
+p.name,
+p.g.score,
+p.g.full,
+p.g.partial
+
+])
+
+],CONFIG.QUIZ_SHEET+'_成績.csv');
+
+document.addEventListener('keydown',e=>{
+
+if(e.key==='Escape')closeDetail();
+
+});
+
+document.addEventListener('click',e=>{
+
+if(activeDetail!==null&&
+
+!e.target.closest('.questionDetail,.qButton'))
+
+closeDetail();
+
+});
+
+// ==================================================
+// 啟動系統
+// ==================================================
+
+try{
+
+assertBank();
+
+document.title=CONFIG.TITLE;
+
+setText('pageTitle',CONFIG.TITLE);
+
+setText('pageSubtitle',
+
+N+' 題診斷｜循序漸進｜百分制100分'
+
+);
+
+setText('studentRoleText',
+
+'開始 '+N+' 題化學測驗'
+
+);
+
+setText('chartHeading',
+
+'第 1～'+N+' 題完全答對率'
+
+);
+
+setText('footer',
+
+CONFIG.TITLE+'｜學生診斷與教師分析系統'
+
+);
+
+mode('roles');
+
+}catch(e){
+
+document.querySelector('main').textContent=
+
+'題庫設定錯誤：'+e.message;
+
+}
+
+</script>
+</body>
+</html>
