@@ -1165,10 +1165,13 @@ r.checked=chosen.includes(l);
 
 r.onchange=()=>{
 
+// 每次勾選或取消勾選時，重新取得最新作答狀態。
+const current=selected(state.answers,q);
+
 state.answers[q.id]=
 q.type==='single'?[l]:
-r.checked?[...new Set([...chosen,l])]:
-chosen.filter(x=>x!==l);
+r.checked?[...new Set([...current,l])].sort():
+current.filter(x=>x!==l);
 
 saveLocal();
 
@@ -2560,4 +2563,5 @@ document.querySelector('main').textContent=
 </script>
 </body>
 </html>
+
 
