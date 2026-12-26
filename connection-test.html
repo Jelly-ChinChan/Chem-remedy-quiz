@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>化學測驗後台連線測試</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f1f5f7;color:#203c49;font:16px/1.6 system-ui,sans-serif}
+header{background:#153950;color:white;text-align:center;padding:20px}
+main{max-width:760px;margin:auto;padding:15px}
+section{background:white;border:1px solid #dbe5e9;border-radius:14px;padding:16px;margin-bottom:14px}
+button{font:inherit;font-weight:bold;background:#087e78;color:white;border:0;border-radius:9px;padding:12px;margin:5px 2px;cursor:pointer}
+button:disabled{opacity:.5}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#eef4f5;border-radius:8px;padding:12px}
+</style>
+</head>
+<body>
+<header><h2>化學測驗後台連線測試</h2></header>
+<main>
+<section>
+<p>完整測試可能新增一筆「連線測試班、00號、測試紀錄」的答卷。重送使用相同ID，不會重複寫入。</p>
+<button id="all">開始完整測試（含寫入）</button>
+<button id="read">只測試讀取</button>
+<button id="form">原本表單方式上傳</button>
+<button id="status">確認寫入紀錄</button>
+</section>
+<section>
+<h3>測試結果</h3>
+<pre id="log"></pre>
+<button id="copy">複製測試結果</button>
+</section>
+<p><a href="./">返回原測驗</a></p>
+</main>
+<script>
+'use strict';
+const GAS='https://script.google.com/macros/s/AKfycbzAy0mPrkDstVXvvDcgy5FT_q7hp5Ic-38RwZ-2yrFGUi-3t501yorNyxP0zFAJBRxA/exec';
+const QUIZ='quiz_chem_remedy_30_20261226';
+const $=id=>document.getElementById(id);
+const uid=()=>crypto.randomUUID?crypto.randomUUID():Array.from(crypto.getRandomValues(new Uint8Array(24)),x=>x.toString(16).padStart(2,'0')).join('');
+const testId=uid();
+const payload={
+action:'submit',
+quiz:QUIZ,
+id:testId,
+className:'連線測試',
+seat:'00',
+name:'測試紀錄',
+answers:Object.fromEntries(Array.from({length:30},(_,i)=>[i+1,[]])),
+clientScore:0
+};
+$('log').textContent='分頁：'+QUIZ+'\n測試ID：'+testId+'\n';
+function log(s){$('log').textContent+='\n'+s+'\n';}
+function url(action,params={}){
+const u=new URL(GAS);
+Object.entries({action,quiz:QUIZ,...params}).forEach(([k,v])=>u.searchParams.set(k,v));
+return u;
+}
+function jsonp(action,params={},policy=''){
+return new Promise((resolve,reject)=>{
+const cb='cb_'+uid().replace(/-/g,'');
+const s=document.createElement('script');
+let done=false;
+const finish=(err,v)=>{
+if(done)return;
+done=true;
+clearTimeout(timer);
+s.remove();
+delete window[cb];
+err?reject(Error(err)):resolve(v);
+};
+const timer=setTimeout(()=>finish('15秒逾時'),15000);
+window[cb]=v=>finish(null,v);
+if(policy)s.referrerPolicy=policy;
+s.onerror=()=>finish('JSONP載入失敗');
+s.onload=()=>{if(!done)finish('載入完成但沒有callback');};
+s.src=url(action,{...params,callback:cb}).toString();
+document.head.append(s);
+});
+}
+async function http(u,options={}){
+const ac=new AbortController();
+const timer=setTimeout(()=>ac.abort(),18000);
+try{
+const r=await fetch(u,{credentials:'omit',redirect:'follow',...options,signal:ac.signal});
+const raw=await r.text();
+if(!r.ok)throw Error('HTTP '+r.status+' '+raw.slice(0,180));
+try{return JSON.parse(raw);}
+catch{throw Error('非JSON回傳：'+raw.slice(0,180));}
+}finally{clearTimeout(timer);}
+}
+async function check(label,fn){
+try{
+const v=await fn();
+log((v?.ok?'成功':'錯誤')+' '+label+'：'+JSON.stringify(v));
+return v;
+}catch(e){
+log('失敗 '+label+'：'+e.message);
+return null;
+}
+}
+async function ping(){
+await Promise.all([
+check('原本JSONP',()=>jsonp('ping')),
+check('JSONP（來源網域Referer）',()=>jsonp('ping',{},'origin')),
+check('Fetch GET',()=>http(url('ping')))
+]);
+}
+async function status(){
+const out=await Promise.all([
+check('JSONP確認',()=>jsonp('status',{id:testId})),
+check('Fetch確認',()=>http(url('status',{id:testId})))
+]);
+if(out.some(r=>r?.ok&&r.recorded===true))log('已確認寫入試算表！');
+else if(out.some(r=>r?.ok&&r.recorded===false))log('後台確認：尚未寫入');
+else log('無法確認，請直接查看試算表');
+}
+let busy=false;
+async function run(fn){
+if(busy)return;
+busy=true;
+document.querySelectorAll('button').forEach(b=>b.disabled=true);
+log('開始測試……');
+try{await fn();}
+catch(e){log('測試中斷：'+e.message);}
+finally{
+busy=false;
+document.querySelectorAll('button').forEach(b=>b.disabled=false);
+log('測試完成');
+}
+}
+$('read').onclick=()=>run(ping);
+$('status').onclick=()=>run(status);
+$('all').onclick=()=>run(async()=>{
+await ping();
+await check('Fetch POST寫入',()=>http(GAS,{
+method:'POST',
+body:new URLSearchParams({payload:JSON.stringify(payload)})
+}));
+await new Promise(r=>setTimeout(r,1800));
+await status();
+});
+$('form').onclick=()=>{
+const f=document.createElement('form');
+const x=document.createElement('input');
+f.method='POST';
+f.action=GAS;
+f.target='_blank';
+f.hidden=true;
+x.type='hidden';
+x.name='payload';
+x.value=JSON.stringify(payload);
+f.append(x);
+document.body.append(f);
+f.submit();
+setTimeout(()=>f.remove(),1000);
+log('請查看新分頁的回傳內容，再返回按確認寫入紀錄');
+};
+$('copy').onclick=async()=>{
+try{
+await navigator.clipboard.writeText($('log').textContent);
+alert('已複製測試結果');
+}catch{alert('請直接截圖測試結果');}
+};
+</script>
+</body>
+</html>
